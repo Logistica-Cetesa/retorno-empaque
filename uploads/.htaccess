@@ -1,0 +1,6 @@
+# Denegar acceso directo a los archivos subidos
+Options -Indexes
+<FilesMatch "\.(php|php3|php4|php5|phtml|shtml)$">
+    Order allow,deny
+    Deny from all
+</FilesMatch>

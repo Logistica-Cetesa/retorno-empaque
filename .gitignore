@@ -1,0 +1,22 @@
+# Composer
+vendor/
+composer.phar
+
+# Archivos de entorno
+config/env.php
+
+# Subidas de usuarios (fotos)
+uploads/*
+!uploads/.htaccess
+!uploads/index.php
+!uploads/demo/
+
+# Logs y temporales
+*.log
+.DS_Store
+Thumbs.db
+
+# IDEs
+.idea/
+.vscode/
+*.swp

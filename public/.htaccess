@@ -1,0 +1,15 @@
+Options -Indexes
+
+# Redirigir todo al front controller
+RewriteEngine On
+RewriteBase /retorno_empaque/public/
+
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^(.*)$ index.php [QSA,L]
+
+# Proteger archivos sensibles
+<FilesMatch "\.(env|php~|bak|log|sql)$">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
