@@ -13,7 +13,7 @@ class Auth
                 'path' => '/',
                 'secure' => false,   // true en HTTPS
                 'httponly' => true,
-                'samesite' => 'Strict',
+                'samesite' => 'Lax',
             ]);
             session_start();
         }
@@ -21,7 +21,11 @@ class Auth
 
     public static function login(array $user): void
     {
-        session_regenerate_id(true);
+        // Workaround para bug crasheo servidor PHP nativo en Windows
+        if (php_sapi_name() !== 'cli-server') {
+            session_regenerate_id(true);
+        }
+
         $_SESSION['user_id'] = $user['id'];
         $_SESSION['user_nombre'] = $user['nombre'];
         $_SESSION['user_email'] = $user['email'];
@@ -32,7 +36,9 @@ class Auth
     public static function logout(): void
     {
         $_SESSION = [];
-        session_destroy();
+        if (php_sapi_name() !== 'cli-server') {
+            @session_destroy();
+        }
     }
 
     public static function isLoggedIn(): bool
@@ -73,15 +79,30 @@ class Auth
         }
     }
 
+    /** If the user must change their password, redirect to profile and block everything else. */
+    public static function checkForcePasswordChange(): void
+    {
+        if (!empty($_SESSION['force_password_change'])) {
+            $_SESSION['flash'] = [
+                'type' => 'error',
+                'msg' => '🔒 Debes cambiar tu contraseña temporal antes de continuar.',
+            ];
+            header('Location: ' . APP_URL . '?module=profile&action=index');
+            exit;
+        }
+    }
+
     /** Redirige al dashboard apropiado según rol */
     public static function redirectToDashboard(): void
     {
-        $map = [
+        $rol = self::rol();
+        $mod = match ($rol) {
             'admin' => 'admin&action=clientes',
             'logistica' => 'logistica&action=bandeja',
-            'cliente' => 'cliente&action=misSolicitudes',
-        ];
-        $mod = $map[self::rol()] ?? 'auth&action=login';
+            'comercial' => 'cliente&action=misSolicitudes',
+            'supervisor' => 'logistica&action=bandeja',
+            default => 'profile&action=index',
+        };
         header('Location: ' . APP_URL . '?module=' . $mod);
         exit;
     }

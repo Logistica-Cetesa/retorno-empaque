@@ -23,10 +23,12 @@ class CSRF
         if (empty($_SESSION[self::TOKEN_KEY]))
             return false;
         $valid = hash_equals($_SESSION[self::TOKEN_KEY], $token);
-        // Rotar token tras validación exitosa
+        // Rotar token tras validación exitosa (Comentado para AJAX)
+        /*
         if ($valid) {
             unset($_SESSION[self::TOKEN_KEY]);
         }
+        */
         return $valid;
     }
 

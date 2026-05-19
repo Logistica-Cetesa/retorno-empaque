@@ -26,11 +26,11 @@ document.addEventListener('DOMContentLoaded', () => {
   M.Datepicker.init(dateEls, {
     format: 'yyyy-mm-dd',
     i18n: {
-      months: ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'],
-      monthsShort: ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'],
-      weekdays: ['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'],
-      weekdaysShort: ['Do','Lu','Ma','Mi','Ju','Vi','Sa'],
-      weekdaysAbbrev: ['D','L','M','M','J','V','S'],
+      months: ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'],
+      monthsShort: ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'],
+      weekdays: ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'],
+      weekdaysShort: ['Do', 'Lu', 'Ma', 'Mi', 'Ju', 'Vi', 'Sa'],
+      weekdaysAbbrev: ['D', 'L', 'M', 'M', 'J', 'V', 'S'],
       cancel: 'Cancelar',
       clear: 'Limpiar',
       done: 'Aceptar',
@@ -44,16 +44,16 @@ document.addEventListener('DOMContentLoaded', () => {
   M.Tooltip.init(tooltipEls, {});
 
   // Flash auto-dismiss
-  const flash = document.querySelector('.flash-message');
-  if (flash) {
-    setTimeout(() => flash.style.opacity = '0', 4000);
-    setTimeout(() => flash.remove(), 4500);
-  }
+  const flashEls = document.querySelectorAll('.flash-message:not(.flash-persistent)');
+  flashEls.forEach(flash => {
+    setTimeout(() => flash.style.opacity = '0', 8000);
+    setTimeout(() => flash.remove(), 8500);
+  });
 });
 
 // ── Photo preview ─────────────────────────────────────────
 function initFotoPreview(inputId, previewId) {
-  const input   = document.getElementById(inputId);
+  const input = document.getElementById(inputId);
   const preview = document.getElementById(previewId);
   if (!input || !preview) return;
 
@@ -61,7 +61,7 @@ function initFotoPreview(inputId, previewId) {
     const file = input.files[0];
     if (!file) { preview.classList.remove('visible'); return; }
 
-    const allowedTypes = ['image/jpeg','image/png','image/webp'];
+    const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
     if (!allowedTypes.includes(file.type)) {
       M.toast({ html: '⚠️ Solo se permiten imágenes JPG, PNG o WEBP', classes: 'red darken-2', displayLength: 3000 });
       input.value = '';
@@ -86,11 +86,38 @@ function initFotoPreview(inputId, previewId) {
   });
 }
 
-// ── Confirm helper ────────────────────────────────────────
+// ── Confirm helper (Styled Modal) ──────────────────────────
+let pendingFormId = null;
+
 function confirmAction(formId, message) {
-  if (confirm(message)) {
-    document.getElementById(formId).submit();
+  const modalEl = document.getElementById('confirmModal');
+  const msgEl = document.getElementById('confirmModalMessage');
+  const confirmBtn = document.getElementById('confirmBtn');
+
+  if (!modalEl || !msgEl || !confirmBtn) {
+    // Fallback if modal not present
+    if (confirm(message)) {
+      document.getElementById(formId).submit();
+    }
+    return;
   }
+
+  // Set message and store formId
+  msgEl.innerText = message;
+  pendingFormId = formId;
+
+  // Open modal
+  const instance = M.Modal.getInstance(modalEl) || M.Modal.init(modalEl);
+  instance.open();
+
+  // Handle confirmation
+  confirmBtn.onclick = () => {
+    if (pendingFormId) {
+      document.getElementById(pendingFormId).submit();
+      pendingFormId = null;
+    }
+    instance.close();
+  };
 }
 
 // ── Populate modal for editing ────────────────────────────

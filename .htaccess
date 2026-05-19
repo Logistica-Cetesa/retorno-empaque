@@ -1,0 +1,16 @@
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteBase /GAIA/
+
+    # Redirigir assets
+    RewriteRule ^assets/(.*)$ public/assets/$1 [QSA,L]
+
+    # Redirigir todo lo demás a public/
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^(.*)$ public/$1 [QSA,L]
+
+    # Si la raíz, ir a public/
+    RewriteRule ^$ public/ [QSA,L]
+</IfModule>
+Options -Indexes

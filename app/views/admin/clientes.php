@@ -4,22 +4,22 @@ $pageTitle = 'Administración de Clientes – ' . APP_NAME;
 ?>
 
 <div class="page-header">
-    <h4><i class="material-icons">people</i> Clientes</h4>
+    <h4><i class="material-icons-round">people</i> Clientes</h4>
     <a href="#modalCliente" class="btn btn-accent waves-effect modal-trigger">
-        <i class="material-icons left">add</i> Nuevo cliente
+        <i class="material-icons-round left">add</i> Nuevo cliente
     </a>
 </div>
 
 <?php if (empty($clientes)): ?>
     <div class="card" style="text-align:center;padding:40px">
-        <i class="material-icons" style="font-size:3rem;color:#bdbdbd">group_add</i>
+        <i class="material-icons-round" style="font-size:3rem;color:#bdbdbd">group_add</i>
         <p>No hay clientes registrados.</p>
     </div>
 <?php else: ?>
 
     <div class="row" style="margin-bottom:8px">
         <div class="input-field col s12 m4">
-            <i class="material-icons prefix">search</i>
+            <i class="material-icons-round prefix">search</i>
             <input id="searchClientes" type="text" placeholder="">
             <label for="searchClientes">Buscar cliente…</label>
         </div>
@@ -64,7 +64,7 @@ $pageTitle = 'Administración de Clientes – ' . APP_NAME;
                                     </span>
                                 </td>
                                 <td style="white-space:nowrap">
-                                    <a href="#modalCliente" class="btn-flat btn-small teal-text modal-trigger tooltipped"
+                                    <a href="#modalCliente" class="btn-flat btn-small  modal-trigger tooltipped"
                                         data-position="top" data-tooltip="Editar" onclick='populateModal("modalCliente",<?= json_encode([
                                             "id" => $c['id'],
                                             "nit" => $c['nit'],
@@ -74,7 +74,7 @@ $pageTitle = 'Administración de Clientes – ' . APP_NAME;
                                             "ciudad" => $c['ciudad'],
                                             "activo" => $c['activo']
                                         ]) ?>)'>
-                                        <i class="material-icons">edit</i>
+                                        <i class="material-icons-round">edit</i>
                                     </a>
                                     <form method="POST" action="<?= APP_URL ?>?module=admin&action=deleteCliente"
                                         style="display:inline" id="delCliente<?= $c['id'] ?>">
@@ -82,8 +82,8 @@ $pageTitle = 'Administración de Clientes – ' . APP_NAME;
                                         <input type="hidden" name="id" value="<?= $c['id'] ?>">
                                         <button type="button" class="btn-flat btn-small red-text tooltipped" data-position="top"
                                             data-tooltip="Eliminar"
-                                            onclick="confirmAction('delCliente<?= $c['id'] ?>','¿Eliminar el cliente «<?= htmlspecialchars($c['razon_social']) ?>»? Esta acción no se puede deshacer.')">
-                                            <i class="material-icons">delete</i>
+                                            onclick="confirmAction('delCliente<?= $c['id'] ?>','¿Eliminar el client «<?= htmlspecialchars($c['razon_social']) ?>»? Esta acción no se puede deshacer.')">
+                                            <i class="material-icons-round" style="pointer-events:none">delete</i>
                                         </button>
                                     </form>
                                 </td>
@@ -100,7 +100,7 @@ $pageTitle = 'Administración de Clientes – ' . APP_NAME;
 <!-- Modal nuevo/editar cliente -->
 <div id="modalCliente" class="modal">
     <div class="modal-content">
-        <h5 id="modalClienteTitulo"><i class="material-icons left teal-text">person_add</i>Cliente</h5>
+        <h5 id="modalClienteTitulo"><i class="material-icons-round left ">person_add</i>Cliente</h5>
         <form id="formCliente" method="POST" action="<?= APP_URL ?>?module=admin&action=saveCliente">
             <?= CSRF::hiddenField() ?>
             <input type="hidden" name="id" value="0">
@@ -138,6 +138,6 @@ $pageTitle = 'Administración de Clientes – ' . APP_NAME;
     <div class="modal-footer">
         <a href="#!" class="modal-close btn-flat waves-effect">Cancelar</a>
         <button form="formCliente" type="submit" class="btn waves-effect"><i
-                class="material-icons left">save</i>Guardar</button>
+                class="material-icons-round left">save</i>Guardar</button>
     </div>
 </div>

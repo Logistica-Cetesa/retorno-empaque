@@ -4,11 +4,11 @@ $pageTitle = 'Mapa de Solicitudes – ' . APP_NAME;
 $needsLeaflet = true;
 
 $estadoOpciones = [
-    '' => 'Todos',
-    'PENDIENTE' => 'Pendiente',
-    'PROGRAMADA' => 'Programada',
-    'RECOLECTADA' => 'Recolectada',
-    'CANCELADA' => 'Cancelada',
+  '' => 'Todos',
+  'PENDIENTE' => 'Pendiente',
+  'PROGRAMADA' => 'Programada',
+  'RECOLECTADA' => 'Recolectada',
+  'CANCELADA' => 'Cancelada',
 ];
 // Colors per status for the map markers
 $estadoColors = ['PENDIENTE' => '#fb8c00', 'PROGRAMADA' => '#1e88e5', 'RECOLECTADA' => '#43a047', 'CANCELADA' => '#e53935'];
@@ -18,32 +18,32 @@ $appUrl = APP_URL;
 ?>
 
 <div class="page-header">
-    <h4><i class="material-icons">map</i> Mapa de Solicitudes</h4>
-    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-        <?php foreach ($estadoOpciones as $k => $v): ?>
-            <a href="<?= APP_URL ?>?module=logistica&action=mapa<?= $k ? '&estado=' . $k : '' ?>"
-                class="btn btn-small waves-effect <?= $estadoFiltro === $k ? '' : 'btn-outline' ?>">
-                <?= $v ?>
-            </a>
-        <?php endforeach; ?>
-    </div>
+  <h4><i class="material-icons-round">map</i> Mapa de Solicitudes</h4>
+  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+    <?php foreach ($estadoOpciones as $k => $v): ?>
+      <a href="<?= APP_URL ?>?module=logistica&action=mapa<?= $k ? '&estado=' . $k : '' ?>"
+        class="btn btn-small waves-effect <?= $estadoFiltro === $k ? '' : 'btn-outline' ?>">
+        <?= $v ?>
+      </a>
+    <?php endforeach; ?>
+  </div>
 </div>
 
 <!-- Legend -->
 <div class="filters-bar" style="padding:12px 20px;margin-bottom:12px">
-    <div style="display:flex;gap:20px;flex-wrap:wrap;align-items:center">
-        <span style="font-weight:600;color:var(--text-secondary);font-size:.85rem">Leyenda:</span>
-        <?php foreach (['PENDIENTE' => '#fb8c00', 'PROGRAMADA' => '#1e88e5', 'RECOLECTADA' => '#43a047', 'CANCELADA' => '#e53935'] as $est => $col): ?>
-            <span style="display:flex;align-items:center;gap:6px;font-size:.85rem">
-                <span
-                    style="width:14px;height:14px;border-radius:50%;background:<?= $col ?>;display:inline-block;border:2px solid rgba(0,0,0,.2)"></span>
-                <?= $estadoOpciones[$est] ?>
-            </span>
-        <?php endforeach; ?>
-        <span style="margin-left:auto;color:var(--text-secondary);font-size:.82rem">
-            <?= count($pines) ?> pin(es) en el mapa
-        </span>
-    </div>
+  <div style="display:flex;gap:20px;flex-wrap:wrap;align-items:center">
+    <span style="font-weight:600;color:var(--text-secondary);font-size:.85rem">Leyenda:</span>
+    <?php foreach (['PENDIENTE' => '#fb8c00', 'PROGRAMADA' => '#1e88e5', 'RECOLECTADA' => '#43a047', 'CANCELADA' => '#e53935'] as $est => $col): ?>
+      <span style="display:flex;align-items:center;gap:6px;font-size:.85rem">
+        <span
+          style="width:14px;height:14px;border-radius:50%;background:<?= $col ?>;display:inline-block;border:2px solid rgba(0,0,0,.2)"></span>
+        <?= $estadoOpciones[$est] ?>
+      </span>
+    <?php endforeach; ?>
+    <span style="margin-left:auto;color:var(--text-secondary);font-size:.82rem">
+      <?= count($pines) ?> pin(es) en el mapa
+    </span>
+  </div>
 </div>
 
 <div id="map"></div>
@@ -56,7 +56,7 @@ var appUrl  = '$appUrl';
 // Center Colombia
 var map = L.map('map').setView([4.5709, -74.2973], 6);
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-  attribution: '© <a href="https://openstreetmap.org">OpenStreetMap</a>',
+  attribution: '© <a href="https://openstreetmap.org">Colaboradores de OpenStreetMap</a>',
   maxZoom: 19
 }).addTo(map);
 

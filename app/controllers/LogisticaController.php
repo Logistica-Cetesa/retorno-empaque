@@ -10,14 +10,17 @@ class LogisticaController extends Controller
     private Programacion $progModel;
     private Vehiculo $vehiculoModel;
     private Cliente $clienteModel;
+    private UnidadOperativa $unidadOperativaModel;
 
     public function __construct()
     {
-        Auth::requireRole('logistica', 'admin');
+        Auth::requireRole('logistica', 'admin', 'supervisor');
+        Auth::checkForcePasswordChange();
         $this->solicitudModel = new Solicitud();
         $this->progModel = new Programacion();
         $this->vehiculoModel = new Vehiculo();
         $this->clienteModel = new Cliente();
+        $this->unidadOperativaModel = new UnidadOperativa();
     }
 
     public function index(): void
@@ -28,22 +31,38 @@ class LogisticaController extends Controller
     // ── Bandeja ──────────────────────────────────────────────
     public function bandeja(): void
     {
+        $limit = 10;
+        $page = $this->getParam('page') ? (int) $this->getParam('page') : 1;
+        if ($page < 1)
+            $page = 1;
+        $offset = ($page - 1) * $limit;
+
         $filters = [
             'estado' => $this->getParam('estado'),
             'cliente_id' => $this->getParam('cliente_id') ? (int) $this->getParam('cliente_id') : null,
             'fecha_desde' => $this->getParam('fecha_desde'),
             'fecha_hasta' => $this->getParam('fecha_hasta'),
         ];
-        $solicitudes = $this->solicitudModel->getAllJoined($filters);
+
+        $totalRecords = $this->solicitudModel->countAllJoined($filters);
+        $totalPages = ceil($totalRecords / $limit);
+        $solicitudes = $this->solicitudModel->getAllJoined($filters, $limit, $offset);
+        $counts = $this->solicitudModel->getStatsByEstado($filters);
+
         $clientes = $this->clienteModel->getAllActivos();
         $flash = $_SESSION['flash'] ?? null;
         unset($_SESSION['flash']);
-        $this->render('logistica/bandeja', compact('solicitudes', 'clientes', 'filters', 'flash'));
+
+        $this->render('logistica/bandeja', compact('solicitudes', 'clientes', 'filters', 'flash', 'page', 'totalPages', 'totalRecords', 'counts'));
     }
 
     // ── Detalle ───────────────────────────────────────────────
     public function detalle(): void
     {
+        if (Auth::rol() === 'supervisor') {
+            $this->redirect('logistica', 'bandeja');
+            return;
+        }
         $id = (int) $this->getParam('id');
         $sol = $this->solicitudModel->getDetailById($id);
         if (!$sol) {
@@ -51,12 +70,20 @@ class LogisticaController extends Controller
             die('Solicitud no encontrada');
         }
         $vehiculos = $this->vehiculoModel->getAllActivos();
-        $this->render('logistica/detalle', compact('sol', 'vehiculos'));
+        $this->render('logistica/detalle', [
+            'sol' => $sol,
+            'vehiculos' => $vehiculos,
+            'needsLeaflet' => true
+        ]);
     }
 
     // ── Programar (POST) ──────────────────────────────────────
     public function saveProgramacion(): void
     {
+        if (Auth::rol() === 'supervisor') {
+            $this->redirect('logistica', 'bandeja');
+            return;
+        }
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             $this->redirect('logistica', 'bandeja');
         }
@@ -108,6 +135,10 @@ class LogisticaController extends Controller
     // ── Cambiar estado rápido ─────────────────────────────────
     public function cambiarEstado(): void
     {
+        if (Auth::rol() === 'supervisor') {
+            $this->redirect('logistica', 'bandeja');
+            return;
+        }
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             $this->redirect('logistica', 'bandeja');
         }
@@ -124,10 +155,60 @@ class LogisticaController extends Controller
     // ── Mapa ─────────────────────────────────────────────────
     public function mapa(): void
     {
+        if (Auth::rol() === 'supervisor') {
+            $this->redirect('logistica', 'bandeja');
+            return;
+        }
         $estadoFiltro = $this->getParam('estado');
         $filters = $estadoFiltro ? ['estado' => $estadoFiltro] : [];
         $pines = $this->solicitudModel->getForMap($filters);
-        $this->render('logistica/mapa', compact('pines', 'estadoFiltro'));
+        $this->render('logistica/mapa', [
+            'pines' => $pines,
+            'estadoFiltro' => $estadoFiltro,
+            'needsLeaflet' => true
+        ]);
+    }
+
+    // ── Optimizador de Rutas ─────────────────────────────────
+    public function optimizador(): void
+    {
+        if (Auth::rol() === 'supervisor') {
+            $this->redirect('logistica', 'bandeja');
+            return;
+        }
+        $vehiculoId = $this->getParam('vehiculo_id') ? (int) $this->getParam('vehiculo_id') : null;
+        $destinoId = $this->getParam('destino_id') ? (int) $this->getParam('destino_id') : null;
+
+        $vehiculos = $this->vehiculoModel->getAllActivos();
+        $unidades = $this->unidadOperativaModel->getAllActivas();
+
+        $optimizationResult = null;
+        $selectedVehiculo = null;
+        $selectedDestino = null;
+
+        if ($vehiculoId) {
+            $selectedVehiculo = $this->vehiculoModel->findById($vehiculoId);
+            if ($destinoId) {
+                $selectedDestino = $this->unidadOperativaModel->findById($destinoId);
+            }
+
+            if ($selectedVehiculo) {
+                // Traer todas las solicitudes pendientes para optimizar
+                $solicitudes = $this->solicitudModel->getForMap(['estado' => 'PENDIENTE']);
+
+                $optimizer = new RouteOptimizer();
+                $optimizationResult = $optimizer->optimize($selectedVehiculo, $solicitudes, '08:00:00', $selectedDestino);
+            }
+        }
+
+        $this->render('logistica/optimizador', [
+            'vehiculos' => $vehiculos,
+            'unidades' => $unidades,
+            'selectedVehiculo' => $selectedVehiculo,
+            'selectedDestino' => $selectedDestino,
+            'result' => $optimizationResult,
+            'needsLeaflet' => true
+        ]);
     }
 
     // ── Reportes ──────────────────────────────────────────────
@@ -142,6 +223,17 @@ class LogisticaController extends Controller
         $solicitudes = $this->solicitudModel->getAllJoined($filters);
         $clientes = $this->clienteModel->getAllActivos();
         $this->render('logistica/reportes', compact('solicitudes', 'clientes', 'filters'));
+    }
+
+    // ── Manual ───────────────────────────────────────────────
+    public function manual(): void
+    {
+        $rol = Auth::rol();
+        if ($rol === 'supervisor') {
+            $this->render('logistica/manual_supervisor');
+        } else {
+            $this->render('logistica/manual_logistica');
+        }
     }
 
     // ── Export CSV ────────────────────────────────────────────

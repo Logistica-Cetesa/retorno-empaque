@@ -5,15 +5,15 @@ $needsLeaflet = true;
 ?>
 
 <div class="page-header">
-    <h4><i class="material-icons">business</i> Obras</h4>
+    <h4><i class="material-icons-round">business</i> Obras</h4>
     <a href="#modalObra" class="btn btn-accent waves-effect modal-trigger">
-        <i class="material-icons left">add</i> Nueva obra
+        <i class="material-icons-round left">add</i> Nueva obra
     </a>
 </div>
 
 <div class="row" style="margin-bottom:8px">
     <div class="input-field col s12 m4">
-        <i class="material-icons prefix">search</i>
+        <i class="material-icons-round prefix">search</i>
         <input id="searchObras" type="text" placeholder="">
         <label for="searchObras">Buscar…</label>
     </div>
@@ -62,7 +62,7 @@ $needsLeaflet = true;
                                 </span>
                             </td>
                             <td style="white-space:nowrap">
-                                <a href="#modalObra" class="btn-flat btn-small teal-text modal-trigger tooltipped"
+                                <a href="#modalObra" class="btn-flat btn-small  modal-trigger tooltipped"
                                     data-position="top" data-tooltip="Editar" onclick='populateModal("modalObra",<?= json_encode([
                                         "id" => $o['id'],
                                         "cliente_id" => $o['cliente_id'],
@@ -76,7 +76,7 @@ $needsLeaflet = true;
                                     ]) ?>); initPickerMap(
                                 <?= $o['lat'] ?: 4.71 ?>,
                                 <?= $o['lng'] ?: -74.07 ?>)'>
-                                    <i class="material-icons">edit</i>
+                                    <i class="material-icons-round">edit</i>
                                 </a>
                                 <form method="POST" action="<?= APP_URL ?>?module=admin&action=deleteObra"
                                     style="display:inline" id="delObra<?= $o['id'] ?>">
@@ -85,7 +85,7 @@ $needsLeaflet = true;
                                     <button type="button" class="btn-flat btn-small red-text tooltipped" data-position="top"
                                         data-tooltip="Eliminar"
                                         onclick="confirmAction('delObra<?= $o['id'] ?>','¿Eliminar la obra «<?= htmlspecialchars($o['nombre']) ?>»?')">
-                                        <i class="material-icons">delete</i>
+                                        <i class="material-icons-round" style="pointer-events:none">delete</i>
                                     </button>
                                 </form>
                             </td>
@@ -100,7 +100,7 @@ $needsLeaflet = true;
 <!-- Modal Obra -->
 <div id="modalObra" class="modal" style="max-width:760px;width:95%">
     <div class="modal-content">
-        <h5><i class="material-icons left teal-text">add_business</i>Obra</h5>
+        <h5><i class="material-icons-round left ">add_business</i>Obra</h5>
         <form id="formObra" method="POST" action="<?= APP_URL ?>?module=admin&action=saveObra">
             <?= CSRF::hiddenField() ?>
             <input type="hidden" name="id" value="0">
@@ -166,7 +166,7 @@ $needsLeaflet = true;
     <div class="modal-footer">
         <a href="#!" class="modal-close btn-flat">Cancelar</a>
         <button form="formObra" type="submit" class="btn waves-effect"><i
-                class="material-icons left">save</i>Guardar</button>
+                class="material-icons-round left">save</i>Guardar</button>
     </div>
 </div>
 
@@ -188,17 +188,28 @@ function initPickerMap(lat, lng) {
     pickerMap = L.map('pickerMap').setView([lat, lng], lat !== 4.71 ? 14 : 6);
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap'}).addTo(pickerMap);
 
+    function updateInputs(ll) {
+        document.getElementById('obraLat').value = ll.lat.toFixed(7);
+        document.getElementById('obraLng').value = ll.lng.toFixed(7);
+        M.updateTextFields();
+    }
+
     if (lat !== 4.71) {
-      pickerMarker = L.marker([lat, lng]).addTo(pickerMap);
+      pickerMarker = L.marker([lat, lng], { draggable: true }).addTo(pickerMap);
+      pickerMarker.on('dragend', function(e) {
+          updateInputs(e.target.getLatLng());
+      });
     }
 
     pickerMap.on('click', function(e) {
       var ll = e.latlng;
-      document.getElementById('obraLat').value = ll.lat.toFixed(7);
-      document.getElementById('obraLng').value = ll.lng.toFixed(7);
-      M.updateTextFields();
+      updateInputs(ll);
       if (pickerMarker) pickerMap.removeLayer(pickerMarker);
-      pickerMarker = L.marker([ll.lat, ll.lng]).addTo(pickerMap);
+      
+      pickerMarker = L.marker([ll.lat, ll.lng], { draggable: true }).addTo(pickerMap);
+      pickerMarker.on('dragend', function(e) {
+          updateInputs(e.target.getLatLng());
+      });
     });
   }, 300);
 }

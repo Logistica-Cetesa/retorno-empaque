@@ -11,6 +11,8 @@ class Router
         'cliente' => 'ClientePortalController',
         'logistica' => 'LogisticaController',
         'admin' => 'AdminController',
+        'profile' => 'ProfileController',
+        'solicitud_publica' => 'PublicRequestController',
     ];
 
     public function dispatch(): void

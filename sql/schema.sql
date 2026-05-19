@@ -68,7 +68,7 @@ CREATE TABLE IF NOT EXISTS usuarios (
     nombre      VARCHAR(100) NOT NULL,
     email       VARCHAR(120) NOT NULL UNIQUE,
     password_hash VARCHAR(255) NOT NULL,
-    rol         ENUM('admin','logistica','cliente') NOT NULL,
+    rol         ENUM('admin','logistica','comercial') NOT NULL,
     cliente_id  INT UNSIGNED NULL COMMENT 'solo si rol=cliente',
     activo      TINYINT(1)   NOT NULL DEFAULT 1,
     created_at  TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -90,12 +90,14 @@ CREATE TABLE IF NOT EXISTS solicitudes_recoleccion (
     contacto_tel    VARCHAR(20)  NOT NULL,
     foto_frente     VARCHAR(250) NOT NULL COMMENT 'ruta relativa a /uploads/',
     foto_lado       VARCHAR(250) NOT NULL COMMENT 'ruta relativa a /uploads/',
+    usuario_id      INT UNSIGNED NULL,
     estado          ENUM('PENDIENTE','PROGRAMADA','RECOLECTADA','CANCELADA') NOT NULL DEFAULT 'PENDIENTE',
     observaciones   TEXT,
     created_at      TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at      TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     CONSTRAINT fk_sol_cliente FOREIGN KEY (cliente_id) REFERENCES clientes(id),
     CONSTRAINT fk_sol_obra    FOREIGN KEY (obra_id)    REFERENCES obras(id),
+    CONSTRAINT fk_sol_usuario FOREIGN KEY (usuario_id) REFERENCES usuarios(id) ON DELETE SET NULL,
     INDEX idx_sol_cliente (cliente_id),
     INDEX idx_sol_obra    (obra_id),
     INDEX idx_sol_estado  (estado),
@@ -148,14 +150,11 @@ INSERT INTO usuarios (nombre, email, password_hash, rol, cliente_id) VALUES
  'admin', NULL),
 ('Gestor Logística', 'logistica@retorno.co',
  '$2y$12$7J4zBqiOPpLBNfNg3XVSJ.OZdM1E9JpVJxBmJT4zVsNPf9VqDsYK', -- Log12345
- 'logistica', NULL),
-('Cliente Demo', 'cliente@demo.co',
- '$2y$12$FYuMEz9zNlrDJHBYfgLCX.JOmFvNGNI5LmTnVTkCk8DIwFb3pHijK', -- Cliente1
- 'cliente', 1);
+ 'logistica', NULL);
 
 -- Solicitudes demo
 INSERT INTO solicitudes_recoleccion
     (cliente_id, obra_id, cantidad_sacos, contacto_nombre, contacto_tel, foto_frente, foto_lado, estado)
 VALUES
 (1, 1, 120, 'Juan Pérez',    '3001234567', 'demo/frente1.jpg', 'demo/lado1.jpg', 'PENDIENTE'),
-(1, 2,  80, 'María García',  '3109876543', 'demo/frente2.jpg', 'demo/lado2.jpg', 'PROGRAMADA');
+(1, 2,  80, 'María García',  '3109876543', 'demo/frente2.jpg', 'demo/lado2.jpg', 'PENDIENTE');

@@ -11,25 +11,25 @@ $estadoLabels = [
 ?>
 
 <div class="page-header">
-    <h4><i class="material-icons">list_alt</i> Mis Solicitudes</h4>
+    <h4><i class="material-icons-round">list_alt</i> Mis Solicitudes</h4>
     <a href="<?= APP_URL ?>?module=cliente&action=nuevaSolicitud" class="btn btn-accent waves-effect waves-light">
-        <i class="material-icons left">add</i> Nueva Solicitud
+        <i class="material-icons-round left">add</i> Nueva Solicitud
     </a>
 </div>
 
 <?php if (empty($solicitudes)): ?>
     <div class="card" style="text-align:center;padding:48px 24px">
-        <i class="material-icons" style="font-size:4rem;color:#bdbdbd">inbox</i>
+        <i class="material-icons-round" style="font-size:4rem;color:#bdbdbd">inbox</i>
         <p style="color:var(--text-secondary);font-size:1rem">Aún no tienes solicitudes. ¡Crea tu primera!</p>
         <a href="<?= APP_URL ?>?module=cliente&action=nuevaSolicitud" class="btn waves-effect">
-            <i class="material-icons left">add</i> Crear solicitud
+            <i class="material-icons-round left">add</i> Crear solicitud
         </a>
     </div>
 <?php else: ?>
 
     <div class="row" style="margin-bottom:8px">
         <div class="input-field col s12 m4">
-            <i class="material-icons prefix">search</i>
+            <i class="material-icons-round prefix">search</i>
             <input id="searchInput" type="text" placeholder="Buscar obra, estado…">
             <label for="searchInput" class="">Buscar</label>
         </div>
@@ -70,7 +70,7 @@ $estadoLabels = [
                                 </td>
                                 <td>
                                     <span class="badge-estado badge-<?= $s['estado'] ?>">
-                                        <i class="material-icons" style="font-size:.95rem">
+                                        <i class="material-icons-round" style="font-size:.95rem">
                                             <?= $est['icon'] ?>
                                         </i>
                                         <?= $est['label'] ?>
@@ -88,7 +88,7 @@ $estadoLabels = [
                                 <td>
                                     <?php if ($s['vehiculo_placa']): ?>
                                         <span class="chip" style="background:var(--primary-light);color:var(--primary-dark)">
-                                            <i class="material-icons tiny">local_shipping</i>
+                                            <i class="material-icons-round tiny">local_shipping</i>
                                             <?= htmlspecialchars($s['vehiculo_tipo'] ?? '') ?>
                                             <?= htmlspecialchars($s['vehiculo_placa']) ?>
                                         </span>
@@ -101,9 +101,9 @@ $estadoLabels = [
                                 </td>
                                 <td>
                                     <a href="<?= APP_URL ?>?module=cliente&action=detalle&id=<?= $s['id'] ?>"
-                                        class="btn-flat btn-small teal-text tooltipped" data-position="left"
+                                        class="btn-flat btn-small  tooltipped" data-position="left"
                                         data-tooltip="Ver detalle">
-                                        <i class="material-icons">open_in_new</i>
+                                        <i class="material-icons-round">open_in_new</i>
                                     </a>
                                 </td>
                             </tr>

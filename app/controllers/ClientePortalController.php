@@ -11,7 +11,8 @@ class ClientePortalController extends Controller
 
     public function __construct()
     {
-        Auth::requireRole('cliente');
+        Auth::requireRole('comercial');
+        Auth::checkForcePasswordChange();
         $this->solicitudModel = new Solicitud();
         $this->obraModel = new Obra();
     }
@@ -23,8 +24,8 @@ class ClientePortalController extends Controller
 
     public function nuevaSolicitud(): void
     {
-        $clienteId = Auth::clienteId();
-        $obras = $this->obraModel->findByCliente($clienteId);
+        // El usuario solicitó que se puedan ver todas las obras/clientes creados
+        $obras = $this->obraModel->getAllWithCliente();
         $flash = $_SESSION['flash'] ?? null;
         unset($_SESSION['flash']);
         $this->render('cliente/nueva_solicitud', compact('obras', 'flash'));
@@ -40,6 +41,10 @@ class ClientePortalController extends Controller
         $clienteId = Auth::clienteId();
         $obraId = (int) $this->postParam('obra_id');
         $cantidadSacos = (int) $this->postParam('cantidad_sacos');
+        $pesoKg = (float) $this->postParam('peso_kg', 0);
+        $volumenM3 = (float) $this->postParam('volumen_m3', 0);
+        $ventanaInicio = $this->postParam('ventana_inicio', '08:00:00');
+        $ventanaFin = $this->postParam('ventana_fin', '17:00:00');
         $contactoNombre = trim($this->postParam('contacto_nombre'));
         $contactoTel = trim($this->postParam('contacto_tel'));
 
@@ -52,9 +57,9 @@ class ClientePortalController extends Controller
         if (empty($contactoTel))
             $errors[] = 'El número de contacto es obligatorio.';
 
-        // Verificar que la obra pertenece al cliente
+        // Obtener la obra para validar que exista
         $obra = $this->obraModel->findById($obraId);
-        if (!$obra || (int) $obra['cliente_id'] !== $clienteId) {
+        if (!$obra) {
             $errors[] = 'Obra no válida.';
         }
 
@@ -72,11 +77,16 @@ class ClientePortalController extends Controller
             'cliente_id' => $clienteId,
             'obra_id' => $obraId,
             'cantidad_sacos' => $cantidadSacos,
+            'peso_kg' => $pesoKg,
+            'volumen_m3' => $volumenM3,
+            'ventana_inicio' => $ventanaInicio,
+            'ventana_fin' => $ventanaFin,
             'contacto_nombre' => $contactoNombre,
             'contacto_tel' => $contactoTel,
             'foto_frente' => $fotoFrente,
             'foto_lado' => $fotoLado,
-            'estado' => 'PENDIENTE',
+            'usuario_id' => Auth::userId(),
+            'estado' => 'PENDIENTE'
         ]);
 
         $this->flashMessage('success', 'Solicitud enviada correctamente. Pronto la programaremos.');
@@ -85,8 +95,8 @@ class ClientePortalController extends Controller
 
     public function misSolicitudes(): void
     {
-        $clienteId = Auth::clienteId();
-        $solicitudes = $this->solicitudModel->getByCliente($clienteId);
+        $usuarioId = Auth::userId();
+        $solicitudes = $this->solicitudModel->getByUsuario($usuarioId);
         $flash = $_SESSION['flash'] ?? null;
         unset($_SESSION['flash']);
         $this->render('cliente/mis_solicitudes', compact('solicitudes', 'flash'));
@@ -96,11 +106,16 @@ class ClientePortalController extends Controller
     {
         $id = (int) $this->getParam('id');
         $sol = $this->solicitudModel->getDetailById($id);
-        if (!$sol || (int) $sol['cliente_id'] !== Auth::clienteId()) {
+        if (!$sol || (int) $sol['usuario_id'] !== Auth::userId()) {
             http_response_code(403);
             die('No autorizado');
         }
-        $this->render('cliente/detalle_solicitud', ['sol' => $sol]);
+        $this->render('cliente/detalle_solicitud', ['sol' => $sol, 'needsLeaflet' => true]);
+    }
+
+    public function manual(): void
+    {
+        $this->render('cliente/manual');
     }
 
     // ─── Helpers ─────────────────────────────────────────────────
@@ -122,14 +137,14 @@ class ClientePortalController extends Controller
             return '';
         }
 
-        // Validar tipo MIME
+        // Validar tipo MIME usando getimagesize() - no requiere extensión fileinfo
         $allowedMimes = ['image/jpeg', 'image/png', 'image/webp'];
-        $finfo = new finfo(FILEINFO_MIME_TYPE);
-        $mime = $finfo->file($_FILES[$field]['tmp_name']);
-        if (!in_array($mime, $allowedMimes, true)) {
+        $imageInfo = @getimagesize($_FILES[$field]['tmp_name']);
+        if (!$imageInfo || !in_array($imageInfo['mime'], $allowedMimes, true)) {
             $errors[] = "La foto '$field' debe ser JPG, PNG o WEBP.";
             return '';
         }
+        $mime = $imageInfo['mime'];
 
         $ext = match ($mime) {
             'image/jpeg' => 'jpg',

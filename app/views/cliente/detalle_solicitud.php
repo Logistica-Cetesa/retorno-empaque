@@ -1,7 +1,7 @@
 <?php
 // app/views/cliente/detalle_solicitud.php
 $pageTitle = 'Solicitud #' . $sol['id'] . ' – ' . APP_NAME;
-$uploadUrl = rtrim(APP_URL, '/') . '/../uploads/';
+$uploadUrl = UPLOAD_URL;
 $needsLeaflet = (bool) ($sol['lat'] && $sol['lng']);
 
 $estadoInfo = [
@@ -15,15 +15,15 @@ $est = $estadoInfo[$sol['estado']] ?? ['color' => '#607d8b', 'icon' => 'help', '
 
 <div class="page-header">
     <h4>
-        <a href="<?= APP_URL ?>?module=cliente&action=misSolicitudes" class="btn-flat teal-text"
+        <a href="<?= APP_URL ?>?module=cliente&action=misSolicitudes" class="btn-flat "
             style="padding:0;margin-right:8px">
-            <i class="material-icons">arrow_back</i>
+            <i class="material-icons-round">arrow_back</i>
         </a>
         Solicitud #
         <?= $sol['id'] ?>
     </h4>
     <span class="badge-estado badge-<?= $sol['estado'] ?>">
-        <i class="material-icons" style="font-size:1rem">
+        <i class="material-icons-round" style="font-size:1rem">
             <?= $est['icon'] ?>
         </i>
         <?= $est['label'] ?>
@@ -33,7 +33,7 @@ $est = $estadoInfo[$sol['estado']] ?? ['color' => '#607d8b', 'icon' => 'help', '
 <!-- Status Timeline -->
 <div class="card" style="border-left:4px solid <?= $est['color'] ?>">
     <div class="card-content" style="display:flex;align-items:center;gap:16px">
-        <i class="material-icons" style="font-size:2.5rem;color:<?= $est['color'] ?>">
+        <i class="material-icons-round" style="font-size:2.5rem;color:<?= $est['color'] ?>">
             <?= $est['icon'] ?>
         </i>
         <div>
@@ -52,7 +52,7 @@ $est = $estadoInfo[$sol['estado']] ?? ['color' => '#607d8b', 'icon' => 'help', '
     <div class="col s12 l7">
         <div class="card">
             <div class="card-content">
-                <span class="card-title"><i class="material-icons left teal-text">inventory_2</i>Detalles de la
+                <span class="card-title"><i class="material-icons-round left ">inventory_2</i>Detalles de la
                     solicitud</span>
                 <table style="border:none">
                     <tbody>
@@ -88,6 +88,12 @@ $est = $estadoInfo[$sol['estado']] ?? ['color' => '#607d8b', 'icon' => 'help', '
                             </td>
                         </tr>
                         <tr>
+                            <td style="color:var(--text-secondary)">Creado por</td>
+                            <td>
+                                <?= htmlspecialchars($sol['usuario_nombre'] ?? 'N/A') ?>
+                            </td>
+                        </tr>
+                        <tr>
                             <td style="color:var(--text-secondary)">Enviada el</td>
                             <td>
                                 <?= date('d/m/Y H:i', strtotime($sol['created_at'])) ?>
@@ -98,7 +104,7 @@ $est = $estadoInfo[$sol['estado']] ?? ['color' => '#607d8b', 'icon' => 'help', '
 
                 <?php if ($sol['fecha_programada']): ?>
                     <div class="flash-message flash-info" style="margin-top:16px">
-                        <i class="material-icons">event_available</i>
+                        <i class="material-icons-round">event_available</i>
                         <div>
                             <strong>Fecha de recolección:</strong>
                             <?= date('d/m/Y', strtotime($sol['fecha_programada'])) ?><br>
@@ -120,7 +126,7 @@ $est = $estadoInfo[$sol['estado']] ?? ['color' => '#607d8b', 'icon' => 'help', '
         <!-- Photos -->
         <div class="card">
             <div class="card-content">
-                <span class="card-title"><i class="material-icons left teal-text">photo_library</i>Fotografías</span>
+                <span class="card-title"><i class="material-icons-round left ">photo_library</i>Fotografías</span>
                 <div style="display:flex;gap:12px;flex-wrap:wrap">
                     <?php foreach (['foto_frente' => 'Vista Frente', 'foto_lado' => 'Vista Lateral'] as $f => $lbl): ?>
                         <?php if (!empty($sol[$f])): ?>
@@ -155,7 +161,7 @@ $est = $estadoInfo[$sol['estado']] ?? ['color' => '#607d8b', 'icon' => 'help', '
         $obraNombre = htmlspecialchars($sol['obra_nombre']);
         $pageScript = <<<JS
   var map = L.map('map').setView([$lat, $lng], 14);
-  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap'}).addTo(map);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© Colaboradores de OpenStreetMap'}).addTo(map);
   L.marker([$lat, $lng]).addTo(map).bindPopup('<strong>$obraNombre</strong>').openPopup();
   JS;
     endif;

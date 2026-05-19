@@ -6,30 +6,33 @@ $estadoOpciones = ['PENDIENTE' => 'Pendiente', 'PROGRAMADA' => 'Programada', 'RE
 $estadoColores = ['PENDIENTE' => 'orange', 'PROGRAMADA' => 'blue', 'RECOLECTADA' => 'green', 'CANCELADA' => 'red'];
 $estadoIconos = ['PENDIENTE' => 'hourglass_empty', 'PROGRAMADA' => 'event_available', 'RECOLECTADA' => 'check_circle', 'CANCELADA' => 'cancel'];
 
-// Stats
-$counts = array_count_values(array_column($solicitudes, 'estado'));
+// Stats - Now based on total records or fetched separately
+// For now, if no filters are applied, we show total counts. 
+// If filters are applied, stats should ideally reflect the filtered set.
+// To keep it simple and efficient, we'll use the counts passed or calculate based on total if helpful.
+// However, the current view expects $counts[estado].
+// I will modify the controller to pass these counts properly.
 ?>
 
 <div class="page-header">
-    <h4><i class="material-icons">inbox</i> Bandeja de Solicitudes</h4>
+    <h4><i class="material-icons-round">inbox</i> Bandeja de Solicitudes</h4>
 </div>
 
 <!-- Stats -->
 <div class="row">
-    <?php foreach (['PENDIENTE' => ['orange darken-2', 'hourglass_empty'], 'PROGRAMADA' => ['blue darken-1', 'event_available'], 'RECOLECTADA' => ['green darken-1', 'check_circle'], 'CANCELADA' => ['red darken-1', 'cancel']] as $est => [$cls, $ico]): ?>
+    <?php foreach (['PENDIENTE' => ['warning', 'hourglass_empty'], 'PROGRAMADA' => ['info', 'event_available'], 'RECOLECTADA' => ['success', 'check_circle'], 'CANCELADA' => ['error', 'cancel']] as $est => [$cls, $ico]): ?>
         <div class="col s6 m3">
-            <div class="stat-card <?= $cls ?>"
-                style="background:var(--<?= str_replace(' darken-2', '', str_replace(' darken-1', '', $cls)) === 'orange' ? 'warning' : ($cls === 'blue darken-1' ? 'info' : ($cls === 'green darken-1' ? 'success' : 'error')) ?>)">
+            <div class="stat-card">
                 <div style="display:flex;justify-content:space-between;align-items:center">
                     <div>
-                        <div class="stat-value">
+                        <div class="stat-value" style="color:var(--<?= $cls ?>)">
                             <?= $counts[$est] ?? 0 ?>
                         </div>
                         <div class="stat-label">
                             <?= $estadoOpciones[$est] ?>s
                         </div>
                     </div>
-                    <i class="material-icons">
+                    <i class="material-icons-round" style="color:var(--<?= $cls ?>)">
                         <?= $ico ?>
                     </i>
                 </div>
@@ -78,7 +81,7 @@ $counts = array_count_values(array_column($solicitudes, 'estado'));
             </div>
             <div class="col s12 m2" style="margin-top:20px;display:flex;gap:8px">
                 <button type="submit" class="btn waves-effect" style="flex:1"><i
-                        class="material-icons left">filter_list</i>Filtrar</button>
+                        class="material-icons-round left">filter_list</i>Filtrar</button>
                 <a href="<?= APP_URL ?>?module=logistica&action=bandeja" class="btn btn-flat">✕</a>
             </div>
         </div>
@@ -88,7 +91,7 @@ $counts = array_count_values(array_column($solicitudes, 'estado'));
 <!-- Table -->
 <?php if (empty($solicitudes)): ?>
     <div class="card" style="text-align:center;padding:40px">
-        <i class="material-icons" style="font-size:3.5rem;color:#bdbdbd">inbox</i>
+        <i class="material-icons-round" style="font-size:3.5rem;color:#bdbdbd">inbox</i>
         <p style="color:var(--text-secondary)">No hay solicitudes para los filtros seleccionados.</p>
     </div>
 <?php else: ?>
@@ -106,8 +109,11 @@ $counts = array_count_values(array_column($solicitudes, 'estado'));
                             <th>Estado</th>
                             <th>Fecha Prog.</th>
                             <th>Vehículo</th>
+                            <th>Creado Por</th>
                             <th>Creada</th>
+                            <?php if ($rol !== 'supervisor'): ?>
                             <th>Acciones</th>
+                            <?php endif; ?>
                         </tr>
                     </thead>
                     <tbody>
@@ -140,7 +146,7 @@ $counts = array_count_values(array_column($solicitudes, 'estado'));
                                 </td>
                                 <td>
                                     <span class="badge-estado badge-<?= $s['estado'] ?>">
-                                        <i class="material-icons" style="font-size:.9rem">
+                                        <i class="material-icons-round" style="font-size:.9rem">
                                             <?= $estadoIconos[$s['estado']] ?? 'help' ?>
                                         </i>
                                         <?= $estadoOpciones[$s['estado']] ?? $s['estado'] ?>
@@ -152,16 +158,21 @@ $counts = array_count_values(array_column($solicitudes, 'estado'));
                                 <td style="font-size:.82rem">
                                     <?= htmlspecialchars($s['vehiculo_placa'] ?? '–') ?>
                                 </td>
+                                <td style="font-size:.85rem;font-weight:600">
+                                    <?= htmlspecialchars($s['usuario_nombre'] ?? 'N/A') ?>
+                                </td>
                                 <td style="font-size:.78rem;white-space:nowrap">
                                     <?= date('d/m/Y H:i', strtotime($s['created_at'])) ?>
                                 </td>
+                                <?php if ($rol !== 'supervisor'): ?>
                                 <td style="white-space:nowrap">
                                     <a href="<?= APP_URL ?>?module=logistica&action=detalle&id=<?= $s['id'] ?>"
-                                        class="btn-flat btn-small teal-text tooltipped" data-position="top"
+                                        class="btn-flat btn-small tooltipped" data-position="top"
                                         data-tooltip="Ver / Programar">
-                                        <i class="material-icons">open_in_new</i>
+                                        <i class="material-icons-round">open_in_new</i>
                                     </a>
                                 </td>
+                                <?php endif; ?>
                             </tr>
                         <?php endforeach; ?>
                     </tbody>
@@ -171,14 +182,42 @@ $counts = array_count_values(array_column($solicitudes, 'estado'));
         <div class="card-action grey lighten-5"
             style="border-top:1px solid #eee;display:flex;gap:12px;flex-wrap:wrap;align-items:center">
             <span style="color:var(--text-secondary);font-size:.85rem"><strong>
-                    <?= count($solicitudes) ?>
+                    <?= $totalRecords ?>
                 </strong> solicitudes</span>
-            <a href="<?= APP_URL ?>?module=logistica&action=reportes" class="btn-flat teal-text">
-                <i class="material-icons left">bar_chart</i>Reportes
+
+            <!-- Pagination -->
+            <?php if ($totalPages > 1): ?>
+                <ul class="pagination" style="margin:0; flex-grow:1; display:flex; justify-content:center;">
+                    <li class="<?= $page <= 1 ? 'disabled' : 'waves-effect' ?>">
+                        <a
+                            href="<?= $page <= 1 ? '#!' : APP_URL . '?' . http_build_query(array_merge($_GET, ['page' => $page - 1])) ?>">
+                            <i class="material-icons-round">chevron_left</i>
+                        </a>
+                    </li>
+                    <?php for ($i = 1; $i <= $totalPages; $i++): ?>
+                        <li class="<?= $page == $i ? 'active' : 'waves-effect' ?>">
+                            <a href="<?= APP_URL . '?' . http_build_query(array_merge($_GET, ['page' => $i])) ?>">
+                                <?= $i ?>
+                            </a>
+                        </li>
+                    <?php endfor; ?>
+                    <li class="<?= $page >= $totalPages ? 'disabled' : 'waves-effect' ?>">
+                        <a
+                            href="<?= $page >= $totalPages ? '#!' : APP_URL . '?' . http_build_query(array_merge($_GET, ['page' => $page + 1])) ?>">
+                            <i class="material-icons-round">chevron_right</i>
+                        </a>
+                    </li>
+                </ul>
+            <?php endif; ?>
+
+            <a href="<?= APP_URL ?>?module=logistica&action=reportes" class="btn-flat">
+                <i class="material-icons-round left">bar_chart</i>Reportes
             </a>
-            <a href="<?= APP_URL ?>?module=logistica&action=mapa" class="btn-flat teal-text">
-                <i class="material-icons left">map</i>Ver en mapa
+            <?php if ($rol !== 'supervisor'): ?>
+            <a href="<?= APP_URL ?>?module=logistica&action=mapa" class="btn-flat">
+                <i class="material-icons-round left">map</i>Ver en mapa
             </a>
+            <?php endif; ?>
         </div>
     </div>
 <?php endif; ?>

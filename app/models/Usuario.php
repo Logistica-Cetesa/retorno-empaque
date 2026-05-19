@@ -25,6 +25,12 @@ class Usuario extends Model
         return $this->update($id, ['password_hash' => password_hash($newPassword, PASSWORD_BCRYPT, ['cost' => 12])]);
     }
 
+    public function updateProfile(int $id, array $data): bool
+    {
+        $allowed = array_intersect_key($data, array_flip(['nombre', 'foto']));
+        return !empty($allowed) && $this->update($id, $allowed);
+    }
+
     public function getAllWithCliente(): array
     {
         return $this->query(

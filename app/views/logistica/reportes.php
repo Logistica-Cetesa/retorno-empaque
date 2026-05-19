@@ -8,7 +8,7 @@ $totalSacos = array_sum(array_column($solicitudes, 'cantidad_sacos'));
 ?>
 
 <div class="page-header">
-    <h4><i class="material-icons">bar_chart</i> Reportes de Solicitudes</h4>
+    <h4><i class="material-icons-round">bar_chart</i> Reportes de Solicitudes</h4>
     <?php
     $exportParams = http_build_query(array_filter([
         'module' => 'logistica',
@@ -20,7 +20,7 @@ $totalSacos = array_sum(array_column($solicitudes, 'cantidad_sacos'));
     ]));
     ?>
     <a href="<?= APP_URL ?>?<?= $exportParams ?>" class="btn btn-accent waves-effect">
-        <i class="material-icons left">download</i> Exportar CSV
+        <i class="material-icons-round left">download</i> Exportar CSV
     </a>
 </div>
 
@@ -62,7 +62,7 @@ $totalSacos = array_sum(array_column($solicitudes, 'cantidad_sacos'));
             </div>
             <div class="col s12 m2" style="margin-top:20px">
                 <button type="submit" class="btn waves-effect btn-block"><i
-                        class="material-icons left">filter_list</i>Aplicar</button>
+                        class="material-icons-round left">filter_list</i>Aplicar</button>
             </div>
         </div>
     </form>
@@ -79,7 +79,7 @@ $totalSacos = array_sum(array_column($solicitudes, 'cantidad_sacos'));
                     </div>
                     <div class="stat-label">Total</div>
                 </div>
-                <i class="material-icons">list</i>
+                <i class="material-icons-round">list</i>
             </div>
         </div>
     </div>
@@ -92,7 +92,7 @@ $totalSacos = array_sum(array_column($solicitudes, 'cantidad_sacos'));
                     </div>
                     <div class="stat-label">Pendientes</div>
                 </div>
-                <i class="material-icons">hourglass_empty</i>
+                <i class="material-icons-round">hourglass_empty</i>
             </div>
         </div>
     </div>
@@ -105,7 +105,7 @@ $totalSacos = array_sum(array_column($solicitudes, 'cantidad_sacos'));
                     </div>
                     <div class="stat-label">Recolectadas</div>
                 </div>
-                <i class="material-icons">check_circle</i>
+                <i class="material-icons-round">check_circle</i>
             </div>
         </div>
     </div>
@@ -118,7 +118,7 @@ $totalSacos = array_sum(array_column($solicitudes, 'cantidad_sacos'));
                     </div>
                     <div class="stat-label">Total sacos</div>
                 </div>
-                <i class="material-icons">inventory</i>
+                <i class="material-icons-round">inventory</i>
             </div>
         </div>
     </div>
@@ -127,7 +127,7 @@ $totalSacos = array_sum(array_column($solicitudes, 'cantidad_sacos'));
 <!-- Table -->
 <?php if (empty($solicitudes)): ?>
     <div class="card" style="text-align:center;padding:40px">
-        <i class="material-icons" style="font-size:3rem;color:#bdbdbd">search_off</i>
+        <i class="material-icons-round" style="font-size:3rem;color:#bdbdbd">search_off</i>
         <p style="color:var(--text-secondary)">Sin resultados para los filtros aplicados.</p>
     </div>
 <?php else: ?>

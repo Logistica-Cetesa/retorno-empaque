@@ -56,12 +56,60 @@ class AuthController extends Controller
         }
 
         Auth::login($user);
+
+        // Force password change if flagged (e.g. after recovery email)
+        if (!empty($user['must_change_password'])) {
+            $_SESSION['force_password_change'] = true;
+            header('Location: ' . APP_URL . '?module=profile&action=index');
+            exit;
+        }
+
         Auth::redirectToDashboard();
     }
 
     public function logout(): void
     {
         Auth::logout();
+        $this->redirect('auth', 'login');
+    }
+
+    public function forgotPassword(): void
+    {
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            $this->redirect('auth', 'login');
+        }
+
+        $this->validateCsrf();
+
+        $email = strtolower(trim($this->postParam('recovery_email')));
+        if (empty($email)) {
+            $_SESSION['login_error'] = 'El correo electrónico es obligatorio para recuperar la contraseña.';
+            $this->redirect('auth', 'login');
+        }
+
+        $user = $this->userModel->findByEmail($email);
+
+        // Si el usuario existe y está activo, procedemos
+        if ($user && $user['activo']) {
+            // Generar una contraseña temporal segura de 8 caracteres
+            $newPassword = bin2hex(random_bytes(4));
+
+            // Hashear y actualizar + marcar cambio obligatorio
+            $hash = password_hash($newPassword, PASSWORD_BCRYPT, ['cost' => 12]);
+            $this->userModel->update($user['id'], [
+                'password_hash' => $hash,
+                'must_change_password' => 1,
+            ]);
+
+            // Enviar correo
+            Mailer::sendPasswordRecovery($user['email'], $user['nombre'], $newPassword);
+        }
+
+        // Siempre mostramos un mensaje genérico de error falso/éxito para evitar enumeración de usuarios
+        // Pero como es un app interno, usaremos un flash message claro para el usuario válido.
+        // Para usar Toast en login que no tiene layout, usamos el login_error o podemos meter un login_success.
+        $_SESSION['login_error'] = '✅ Si el correo existe en nuestro sistema, hemos enviado una nueva contraseña temporal.';
+
         $this->redirect('auth', 'login');
     }
 }

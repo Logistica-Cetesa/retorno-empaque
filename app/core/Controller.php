@@ -29,7 +29,7 @@ abstract class Controller
 
     protected function redirect(string $module, string $action = 'index', array $params = []): void
     {
-        $url = APP_URL . '?module=' . $module . '&action=' . $action;
+        $url = APP_URL . 'public/index.php?module=' . $module . '&action=' . $action;
         foreach ($params as $k => $v) {
             $url .= '&' . urlencode($k) . '=' . urlencode((string) $v);
         }
@@ -39,6 +39,7 @@ abstract class Controller
 
     protected function jsonResponse(array $data, int $code = 200): void
     {
+        if (ob_get_length()) ob_clean();
         http_response_code($code);
         header('Content-Type: application/json');
         echo json_encode($data);
